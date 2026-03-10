@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Issue Triage Radar — Results</title>
+    <style>
+      body { font-family: ui-sans-serif, system-ui, -apple-system; margin: 2rem; max-width: 1100px; }
+      .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+      .card { border: 1px solid #ddd; padding: 1.25rem; border-radius: 12px; }
+      .muted { color: #555; }
+      pre { background: #0b1020; color: #e6e6e6; padding: 1rem; border-radius: 12px; overflow: auto; }
+      a { color: #1f4bd8; }
+    </style>
+  </head>
+  <body>
+    <a href="/">← back</a>
+    <h1>Results</h1>
+    <p class="muted">
+      Issues: {{ report.issue_count }} | Threshold: {{ report.params.threshold }} | Max pairs: {{ report.params.top_k }}
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Top duplicate suggestions</h2>
+        {% if report.duplicate_suggestions|length == 0 %}
+          <p class="muted">No pairs exceeded the threshold.</p>
+        {% else %}
+          <ol>
+            {% for p in report.duplicate_suggestions %}
+              <li>
+                <strong>{{ p.score }}</strong> —
+                <span>[{{ p.a.id }}] {{ p.a.title }}</span>
+                <span class="muted">vs</span>
+                <span>[{{ p.b.id }}] {{ p.b.title }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Label counts</h2>
+        {% if report.label_counts|length == 0 %}
+          <p class="muted">No labels matched rules.</p>
+        {% else %}
+          <ul>
+            {% for k, v in report.label_counts.items() %}
+              <li><strong>{{ k }}</strong>: {{ v }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Full JSON report</h2>
+        <pre>{{ report_json }}</pre>
+      </div>
+    </div>
+  </body>
+</html>
